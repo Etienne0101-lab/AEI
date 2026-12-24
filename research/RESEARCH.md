@@ -6,7 +6,7 @@ is a property of the checkpoint, not the family.
 
 ## Models
 
-### Qwen3-4B-Instruct-2507 — PRIMARY (fine-tune target)
+### Qwen3-4B-Instruct-2507 — GENERAL / ARCHITECTURE LANE
 - Origin: Alibaba Qwen team. License: **Apache-2.0**.
 - 4.02B params (3.6B non-embedding), 262K native context (cap 8–16K on phone),
   non-thinking instruct (no `<think>` blocks — clean for tool-driven agents).
@@ -21,15 +21,16 @@ is a property of the checkpoint, not the family.
 - Code-specialized, FIM support, Q4_K_M ≈ 1.0 GB. Battery/thermal mode and
   completion lane; also the fallback when the 4B thermally throttles.
 
-### Qwen2.5-Coder-3B-Instruct — RESEARCH ONLY, NOT COMMERCIAL DEFAULT
+### Qwen2.5-Coder-3B-Instruct — PRIMARY (AEI is non-commercial)
 - License: **Qwen Research License — non-commercial** (research/evaluation
   only; commercial use requires a separate license from Alibaba; fine-tunes
   must display "Built with Qwen"). Many GGUF mirrors mislabel it Apache-2.0;
   the upstream checkpoint license governs.
 - Q4_K_M ≈ 1.93–2.10 GB, ~2.8 GiB total at 8K context. Strong coder for its
   size, which is exactly why the license trap matters.
-- AEI policy: available as a clearly-labelled research lane for Stephen's
-  personal use; excluded from any commercial build profile in the registry.
+- AEI policy: Stephen declared AEI non-commercial on 2026-12-24, so this is
+  the primary model and fine-tune target, with "Built with Qwen" displayed.
+  The registry still excludes it from any commercial build profile.
 
 ### Qwen3-Coder — REJECTED FOR PHONE
 - Official sizes: 480B-A35B, 30B-A3B, Coder-Next (80B-A3B). Even 3B-active

@@ -12,8 +12,8 @@ export function systemBenchmarks() {
   t('balanced plan fits 8GB with >=1GB headroom', ()=>planFor('balanced').headroomGB>=1);
   t('thermal step-down to battery-saver', ()=>planFor('high-performance',{thermal:3}).mode==='battery-saver');
   t('no Gemma in registry', ()=>!MODELS.some(m=>/gemma/i.test(m.id)));
-  t('research model excluded from commercial build', ()=>{
-    try { planFor('balanced',{commercialBuild:true}); return true; } catch { return false; } });
+  t('non-commercial primary excluded from commercial build', ()=>{
+    try { planFor('balanced',{commercialBuild:true}); return false; } catch { return true; } });
   t('scanner catches hardcoded secret', ()=>scanText('x.js',"const apiKey = 'abcdefghijklmnop1234';").length>0); // aei-scan:allow fixture
   t('scanner clean on benign code', ()=>scanText('x.js','const x = 1 + 2;').length===0);
   t('error parser classifies missing module', ()=>parseError("Error: Cannot find module './foo'").kind==='missing-dependency');

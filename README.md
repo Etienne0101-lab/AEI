@@ -1,4 +1,6 @@
-# APEX Engineering Intelligence (AEI) v0.1.0
+# APEX Engineering Intelligence (AEI) v0.2.0
+
+Built with Qwen. AEI is a non-commercial project (Stephen, 2026-12-24).
 
 Local-first, specialized software-engineering intelligence for Samsung Galaxy-class
 Android devices. Reference hardware: **Galaxy S24 FE SM-S721U** (Exynos 2400e, 8 GB
@@ -11,7 +13,7 @@ multi-agent engineering loop, DevOps generators, a purple-team security scanner,
 a bounded debug/repair engine, persistent project memory, benchmarks, and an
 OpenAI-compatible local API.
 
-## Honest status (v0.1.0, 2026-12-24)
+## Honest status (v0.2.0, 2026-12-24 — Phase 3)
 
 **Proven in this build (tests run, see `docs/ENGINEERING-REPORT.md`):**
 - Zero-dependency Node core (`core/`): model registry + S24 FE resource governor,
@@ -27,10 +29,10 @@ OpenAI-compatible local API.
 - No APK has been built yet. This VM has no JDK/Android SDK; the first compile is
   the GitHub Actions run (`github-workflows/aei-android-build.yml`, Stephen pastes
   it into `.github/workflows/` — the GitHub App cannot write workflow files).
-- Native llama.cpp is **not yet linked** into the APK. The JNI layer reports this
-  honestly (`nativeStatus() = "llama.cpp not linked in v0.1"`); inference in v0.1
-  runs through a llama.cpp server the core API forwards to. Linking llama.cpp
-  (KleidiAI, arm64-v8a) is Phase 3, next.
+- Phase 3 links **llama.cpp v1.2.0** (pinned, FetchContent at build time) with
+  **KleidiAI** statically into the APK: JNI load/generate/bench/unload, measured
+  prompt/generation t/s. The native bridge host-compiles against the pinned
+  v1.2.0 headers; the APK itself is still uncompiled until CI runs.
 - No model has been fine-tuned yet. `training/` is a gated QLoRA pipeline +
   dataset validator; it needs external GPU infrastructure, by design.
 - No on-device tokens/sec number exists yet. Any figure before Stephen's phone
@@ -41,9 +43,9 @@ OpenAI-compatible local API.
 
 | Lane | Model | Quant | Size | License | Role |
 |---|---|---|---|---|---|
-| Primary | Qwen3-4B-Instruct-2507 | Q4_K_M | ~2.50 GB | Apache-2.0 | AEI specialist fine-tune target; general+code, non-thinking, clean tool use |
+| Primary | Qwen2.5-Coder-3B-Instruct | Q4_K_M | ~1.93–2.10 GB | Qwen Research (non-commercial) | AEI is non-commercial; code-specialist primary + fine-tune target. Built with Qwen |
+| General | Qwen3-4B-Instruct-2507 | Q4_K_M | ~2.50 GB | Apache-2.0 | Architecture/general lane, non-thinking, clean tool use |
 | Fast coding | Qwen2.5-Coder-1.5B-Instruct | Q4_K_M | ~1.0 GB | Apache-2.0 | Battery/thermal mode, FIM completion |
-| Research max | Qwen2.5-Coder-3B-Instruct | Q4_K_M | ~1.93–2.10 GB | **Qwen Research (non-commercial)** | Stephen personal/research only; never the commercial default |
 | Experimental | BitNet b1.58-2B-4T | I2_S | ~0.4–0.8 GB | MIT | Separate bitnet.cpp lane; not a coding specialist |
 
 Qwen3-Coder proper starts at 30B-A3B — not a phone model. No Gemma anywhere

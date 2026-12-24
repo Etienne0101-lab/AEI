@@ -60,3 +60,26 @@ on Stephen's instruction.
    on the S24 FE; tune governor from real data.
 3. Phase 4: QLoRA specialist adapters on external GPU; adopt only if they
    beat base on held-out AEI benchmarks.
+
+## 2026-12-24 — v0.2.0 Phase 3: llama.cpp + KleidiAI linked in code
+
+Stephen directed Phase 3 and declared AEI non-commercial, so
+Qwen2.5-Coder-3B-Instruct becomes the primary model (Built with Qwen);
+Qwen3-4B-Instruct-2507 moves to the general/architecture lane. Registry,
+governor (balanced/high-performance = Coder-3B), Android plans, and the
+QLoRA target updated; commercial-build profile still excludes the 3B.
+
+- Pinned **llama.cpp v1.2.0** (stable, 2026-12-16, commit 7b923e60) via CMake
+  FetchContent, statically linked, KleidiAI on (arm64-v8a only),
+  GGML_NATIVE/OPENMP/LLAMAFILE/BACKEND_DL off, LLAMA_OPENSSL off.
+- JNI bridge rewritten against the v1.2.0 API as verified from source:
+  llama_model_load_from_file, llama_init_from_model, new batch_ext +
+  llama_process decode path, sampler chain (top-k/top-p/temp/dist, greedy at
+  temp 0), EOG stop, KV clear per request, measured pp/tg t/s, bench(pp,tg).
+- Compose Workspace: load model with governor ctx/threads, ChatML generate
+  on a background thread, measured stats; Model Laboratory: bench + unload.
+- Verified here: native bridge **host syntax-compiles against pinned v1.2.0
+  headers**; core tests + self-scan re-run (see commit). NOT verified: APK
+  compile (CI, after Stephen pastes the workflow), on-device generation,
+  KleidiAI kernel selection, t/s on the Exynos 2400e. No numbers claimed
+  until Stephen's phone produces them.

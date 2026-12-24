@@ -27,6 +27,11 @@ object NativeBridge {
     init { System.loadLibrary("aei_native") }
     external fun nativeStatus(): String
     external fun cpuFeatures(): String
+    external fun loadModel(path: String, ctxSize: Int, threads: Int): String
+    external fun generate(prompt: String, maxTokens: Int, temp: Float): String
+    external fun lastStats(): String
+    external fun bench(pp: Int, tg: Int): String
+    external fun unloadModel()
 }
 
 // Resource governor ported from core/models.mjs (reference implementation).
@@ -35,8 +40,9 @@ fun planFor(mode: String, thermal: Int): Plan {
     val m = if (thermal >= 3 && mode != "battery-saver") "battery-saver" else mode
     return when (m) {
         "battery-saver" -> Plan(m, "Qwen2.5-Coder-1.5B Q4_K_M", 4096, 2, 1.6)
-        "high-performance", "max-sustainable" -> Plan(m, "Qwen3-4B-Instruct-2507 Q4_K_M", 16384, 6, 3.6)
-        else -> Plan("balanced", "Qwen3-4B-Instruct-2507 Q4_K_M", 8192, 4, 3.1)
+        "high-performance" -> Plan(m, "Qwen2.5-Coder-3B-Instruct Q4_K_M", 16384, 6, 3.2)
+        "max-sustainable" -> Plan(m, "Qwen3-4B-Instruct-2507 Q4_K_M", 16384, 8, 3.6)
+        else -> Plan("balanced", "Qwen2.5-Coder-3B-Instruct Q4_K_M", 8192, 4, 2.8)
     }
 }
 
@@ -53,6 +59,11 @@ fun AeiApp() {
     var studio by remember { mutableStateOf("Command Center") }
     var mode by remember { mutableStateOf("balanced") }
     var modelInfo by remember { mutableStateOf(modelFileInfo(ctx)) }
+    var loadInfo by remember { mutableStateOf("Model not loaded.") }
+    var prompt by remember { mutableStateOf("Write a Kotlin function that reverses a string.") }
+    var output by remember { mutableStateOf("") }
+    var stats by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
     val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) modelInfo = importModel(ctx, uri)
     }
@@ -63,7 +74,7 @@ fun AeiApp() {
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("APEX Engineering Intelligence", style = MaterialTheme.typography.headlineSmall)
-        Text("v0.1.0 · ${Build.MODEL} · Android ${Build.VERSION.RELEASE} · local-first, no network permission",
+        Text("v0.2.0 · ${Build.MODEL} · Android ${Build.VERSION.RELEASE} · local-first, no network permission · Built with Qwen",
             style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(12.dp))
         LazyColumn(Modifier.weight(1f)) {
@@ -91,11 +102,41 @@ fun AeiApp() {
                     "Model Laboratory" -> {
                         Text(modelInfo)
                         Button(onClick = { pickModel.launch(arrayOf("*/*")) }) { Text("Import GGUF model") }
-                        Text("Primary: Qwen3-4B-Instruct-2507 Q4_K_M (~2.5 GB, Apache-2.0). " +
-                            "Fast lane: Qwen2.5-Coder-1.5B. Qwen2.5-Coder-3B is research/non-commercial only.")
+                        Text("Primary: Qwen2.5-Coder-3B-Instruct Q4_K_M (~2.0 GB) — AEI is " +
+                            "non-commercial (Built with Qwen). General lane: Qwen3-4B-Instruct-2507. " +
+                            "Fast lane: Qwen2.5-Coder-1.5B.")
+                        Button(enabled = !busy, onClick = {
+                            busy = true
+                            Thread { stats = NativeBridge.bench(256, 64); busy = false }.start()
+                        }) { Text("Benchmark pp256/tg64 (measured)") }
+                        if (stats.isNotEmpty()) Text(stats)
+                        Button(enabled = !busy, onClick = {
+                            NativeBridge.unloadModel(); loadInfo = "Model unloaded."
+                        }) { Text("Unload model") }
                     }
-                    "Workspace" -> Text("Project access via Storage Access Framework lands with the " +
-                        "on-device tool executor (Phase 6). Core repo intelligence is proven in core/.")
+                    "Workspace" -> {
+                        Text(loadInfo)
+                        Button(enabled = !busy, onClick = {
+                            busy = true
+                            Thread {
+                                val r = NativeBridge.loadModel(modelFile(ctx).absolutePath, plan.ctx, plan.threads)
+                                loadInfo = r; busy = false
+                            }.start()
+                        }) { Text("Load model (${plan.mode}: ctx ${plan.ctx}, ${plan.threads} threads)") }
+                        OutlinedTextField(value = prompt, onValueChange = { prompt = it },
+                            label = { Text("Engineering prompt") }, modifier = Modifier.fillMaxWidth())
+                        Button(enabled = !busy, onClick = {
+                            busy = true; output = "Generating on-device…"
+                            Thread {
+                                val chatml = "<|im_start|>system\nYou are AEI, a senior software engineering intelligence. Answer with working code and brief rationale.<|im_end|>\n<|im_start|>user\n" +
+                                    prompt + "<|im_end|>\n<|im_start|>assistant\n"
+                                output = NativeBridge.generate(chatml, 512, 0.7f)
+                                stats = NativeBridge.lastStats(); busy = false
+                            }.start()
+                        }) { Text("Generate (offline, llama.cpp)") }
+                        if (stats.isNotEmpty()) Text(stats)
+                        Text(output)
+                    }
                     "Architecture Studio" -> Text("ADR + dependency-graph tooling: core/repo.mjs " +
                         "(cycles, symbols, debt). On-device rendering pending Phase 5/11.")
                     "DevOps Studio" -> Text("Generators proven in core/devops.mjs: Dockerfile, compose " +

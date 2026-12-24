@@ -9,7 +9,11 @@ pastes it into `.github/workflows/`). This VM has no JDK/Android SDK and local
 Gradle builds cannot complete in the sandbox, so CI is the first compile proof,
 exactly as with ATMA Operator. Do not claim an APK exists until that run is green.
 
-Native inference: `NativeBridge.nativeStatus()` honestly reports
-"llama.cpp not linked in v0.1 (Phase 3)". Phase 3 adds llama.cpp as a CMake
-subdirectory with `-DGGML_CPU_KLEIDIAI=ON -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
--DGGML_LLAMAFILE=OFF`, arm64-v8a, android-28 platform.
+Native inference (Phase 3, v0.2.0): llama.cpp **v1.2.0** is fetched pinned at
+build time (CMake FetchContent) and statically linked with KleidiAI
+(`GGML_CPU_KLEIDIAI=ON`, `GGML_NATIVE=OFF`, `GGML_OPENMP=OFF`,
+`GGML_LLAMAFILE=OFF`, `LLAMA_OPENSSL=OFF`), arm64-v8a. JNI: loadModel /
+generate (ChatML, sampler chain) / bench / unloadModel, with measured
+prompt+generation t/s in lastStats(). The bridge host-compiles against the
+pinned headers; APK compile + on-device proof await CI + Stephen's phone.
+Built with Qwen (AEI is non-commercial; primary model Qwen2.5-Coder-3B).

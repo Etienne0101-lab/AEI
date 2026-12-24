@@ -1,21 +1,21 @@
 // AEI model registry + S24 FE resource governor.
 // License is per-checkpoint. No Gemma anywhere (Stephen's standing policy).
 export const MODELS = [
-  { id:'qwen3-4b-instruct-2507', name:'Qwen3-4B-Instruct-2507', lane:'primary',
+  { id:'qwen3-4b-instruct-2507', name:'Qwen3-4B-Instruct-2507', lane:'general',
     paramsB:4.02, quant:'Q4_K_M', sizeGB:2.50, license:'Apache-2.0', commercial:true,
     nativeCtx:262144, fim:false, runtime:'llama.cpp',
     source:'huggingface.co/Qwen/Qwen3-4B-Instruct-2507',
-    notes:'AEI specialist fine-tune target. Non-thinking instruct, clean tool use.' },
+    notes:'General/architecture lane. Non-thinking instruct, clean tool use.' },
   { id:'qwen2.5-coder-1.5b-instruct', name:'Qwen2.5-Coder-1.5B-Instruct', lane:'fast-coding',
     paramsB:1.54, quant:'Q4_K_M', sizeGB:1.0, license:'Apache-2.0', commercial:true,
     nativeCtx:32768, fim:true, runtime:'llama.cpp',
     source:'huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct',
     notes:'Battery/thermal lane, FIM completion.' },
-  { id:'qwen2.5-coder-3b-instruct', name:'Qwen2.5-Coder-3B-Instruct', lane:'research',
+  { id:'qwen2.5-coder-3b-instruct', name:'Qwen2.5-Coder-3B-Instruct', lane:'primary',
     paramsB:3.09, quant:'Q4_K_M', sizeGB:2.10, license:'Qwen-Research (non-commercial)',
     commercial:false, nativeCtx:32768, fim:true, runtime:'llama.cpp',
     source:'huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct',
-    notes:'Personal/research only. Commercial use needs a separate Alibaba license; fine-tunes must display "Built with Qwen".' },
+    notes:'AEI primary (Stephen, 2026-12-24: AEI is non-commercial). Built with Qwen. Commercial use would need a separate Alibaba license.' },
   { id:'bitnet-b1.58-2b-4t', name:'BitNet b1.58-2B-4T', lane:'experimental',
     paramsB:2.4, quant:'I2_S', sizeGB:0.8, license:'MIT', commercial:true,
     nativeCtx:4096, fim:false, runtime:'bitnet.cpp',
@@ -42,8 +42,8 @@ export function estimateMemoryGB(model, ctx) {
 
 export const MODES = {
   'battery-saver':   { model:'qwen2.5-coder-1.5b-instruct', ctx:4096,  threads:2, batch:256 },
-  'balanced':        { model:'qwen3-4b-instruct-2507',      ctx:8192,  threads:4, batch:512 },
-  'high-performance':{ model:'qwen3-4b-instruct-2507',      ctx:16384, threads:6, batch:512 },
+  'balanced':        { model:'qwen2.5-coder-3b-instruct',   ctx:8192,  threads:4, batch:512 },
+  'high-performance':{ model:'qwen2.5-coder-3b-instruct',   ctx:16384, threads:6, batch:512 },
   'max-sustainable': { model:'qwen3-4b-instruct-2507',      ctx:16384, threads:8, batch:1024 },
 };
 

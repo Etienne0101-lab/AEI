@@ -25,7 +25,9 @@ not generated confidence.
    "confirmed" requires evidence.
 4. **No Gemma** anywhere (Stephen's model policy), enforced at the registry.
 5. **License is per-checkpoint.** Qwen2.5-Coder-3B-Instruct is Qwen Research
-   (non-commercial) despite Apache siblings; it is never the commercial default.
+   (non-commercial) despite Apache siblings. AEI is non-commercial (Stephen,
+   2026-12-24), so it is the primary model; "Built with Qwen" is displayed.
+   A commercial build profile excludes it in the registry.
 6. **Phone is inference + orchestration.** Training/fine-tuning happens on
    external infrastructure; optimized GGUF adapters/models are exported to the
    device. No root, no bootloader modification, respect Samsung thermals.
@@ -85,7 +87,7 @@ is what kills an 8 GB phone at long context.
 
 1. Open-source research — **done v0.1** (`research/RESEARCH.md`)
 2. Foundation model selection — **done v0.1** (license-checked; phone benchmark pending)
-3. Native inference (llama.cpp + KleidiAI in APK) — **next**
+3. Native inference (llama.cpp v1.2.0 + KleidiAI in APK) — **linked in code v0.2.0; APK compile + phone proof pending CI**
 4. Model specialization (QLoRA adapters) — pipeline built, training not run
 5. Engineering knowledge (repo intel + RAG) — repo intel done; vector RAG pending
 6. Autonomous coding loop — core loop done; on-device tool execution pending

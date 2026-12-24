@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AEI QLoRA specialization for Qwen3-4B-Instruct-2507 (Apache-2.0).
+"""AEI QLoRA specialization for Qwen2.5-Coder-3B-Instruct (non-commercial; Built with Qwen).
 
 Runs on external GPU infrastructure only. Not run in the Muse VM (no GPU);
 no fine-tune is claimed until this produces an adapter that beats the base
@@ -11,7 +11,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, help="validated train.jsonl")
     ap.add_argument("--out", default="adapters/aei-v1")
-    ap.add_argument("--base", default="Qwen/Qwen3-4B-Instruct-2507")
+    ap.add_argument("--base", default="Qwen/Qwen2.5-Coder-3B-Instruct")
     ap.add_argument("--epochs", type=float, default=2.0)
     args = ap.parse_args()
 

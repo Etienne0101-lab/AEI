@@ -6,14 +6,14 @@ available in the Muse VM, and AEI does not claim a fine-tune that does not exist
 
 ## Target
 
-Base: **Qwen3-4B-Instruct-2507** (Apache-2.0). Method: QLoRA (4-bit base,
+Base: **Qwen2.5-Coder-3B-Instruct** (Qwen Research License; AEI is non-commercial, Built with Qwen). Method: QLoRA (4-bit base,
 LoRA r=16–32) via Unsloth/TRL, then merge → GGUF Q4_K_M/Q5_K_M export for
 llama.cpp. Specialist adapters (architecture, DevOps, security/purple-team,
 debugging) are trained as separate LoRAs and swapped sequentially on-device —
 never multiple large models resident.
 
-Do NOT fine-tune Qwen2.5-Coder-3B-Instruct for any commercial AEI build:
-its Qwen Research License is non-commercial.
+Any commercial AEI build would need a different base (Qwen3-4B-Instruct-2507,
+Apache-2.0) or a separate Alibaba license.
 
 ## Dataset gates (enforced by validate-dataset.mjs)
 
