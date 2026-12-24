@@ -1,0 +1,8 @@
+node_modules/
+*.gguf
+android/local.properties
+android/app/build/
+android/build/
+android/.gradle/
+*.keystore
+.env

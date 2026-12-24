@@ -1,0 +1,1 @@
+{"description":"APEX Engineering Intelligence deterministic core (zero dependencies)","name":"aei-core","private":true,"scripts":{"test":"node --test test/aei.test.mjs"},"type":"module","version":"0.1.0"}
